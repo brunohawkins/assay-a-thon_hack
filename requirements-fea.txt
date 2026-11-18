@@ -1,0 +1,14 @@
+# assay2chip/fea: the structural (FEA) extra. NOT part of requirements.txt.
+#
+# The core repo (requirements.txt) keeps running without any of this: tests/test_fea.py
+# skips itself when scikit-fem is missing. Install only when you want the structural
+# checks:
+#
+#     ./.venv/bin/python -m pip install -r requirements-fea.txt
+#
+# Versions are the ones validate.py was last run with (docs/fea/validation.md).
+scikit-fem>=11.0.0
+pyamg>=5.3.0
+scipy>=1.13.1
+numpy>=2.0.2
+matplotlib>=3.9.4

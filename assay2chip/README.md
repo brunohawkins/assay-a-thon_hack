@@ -188,6 +188,13 @@ report must count them, because "no human intervention" is the stated goal.
 
 ### S9 `cfd/*.json` - see `assay2chip/cfd/README.md`
 
+### Structural FEA (standalone, not yet a stage) - see `assay2chip/fea/README.md`
+
+`python -m assay2chip.fea.run --chip chip/<id>.json` checks what the CFD assumes: that the
+walls are rigid and the bond holds. It reports lid-bond burst pressure, lid sag under the
+bonding press, wall compliance, stress and weir-gap opening, as CFD-shaped findings in
+`assay2chip/work/<id>/fea/`. It takes minutes per chip, so it is not run by `run.py`.
+
 ## Rules every stage obeys
 
 - **Never invent a number.** Carry `confidence` and `unresolved` forward. If a stage needs

@@ -1,5 +1,5 @@
 {
-  "_about": "Chip materials. A layer's 'material' in a chip spec matches a material here by id or alias. max_working_temp_c values are typical datasheet values, marked as assumptions until checked against the exact sheet or resin we use. chemical_compatibility is 'compatible', 'limited', 'incompatible' or 'TODO'; tools/check_chip_spec.py warns on every reagent a protocol uses that is TODO or incompatible. Its keys are GENERIC REAGENT CLASSES, never product, trade or enzyme names (CONFIDENTIALITY.md): a protocol step's reagent name has to match one of them exactly, and anything unmatched reads as TODO. Entries are described by PROPERTY - glass_transition_c, optical_transparency, pcr_98c_status, dna_adsorption - so a material can be chosen without naming a product. Grade designations like '1420r' are the published resin grades, not a supplier's brand, and the bare alias 'cop' resolves to the LOW-Tg grade so an unqualified 'cop' is always read as the worst case for temperature.",
+  "_about": "Chip materials. A layer's 'material' in a chip spec matches a material here by id or alias. max_working_temp_c values are typical datasheet values, marked as assumptions until checked against the exact sheet or resin we use. chemical_compatibility is 'compatible', 'limited', 'incompatible' or 'TODO'; tools/check_chip_spec.py warns on every reagent a protocol uses that is TODO or incompatible. Its keys are GENERIC REAGENT CLASSES, never product, trade or enzyme names (CONFIDENTIALITY.md): a protocol step's reagent name has to match one of them exactly, and anything unmatched reads as TODO. Entries are described by PROPERTY - glass_transition_c, optical_transparency, pcr_98c_status, dna_adsorption - so a material can be chosen without naming a product. Grade designations like '1420r' are the published resin grades, not a supplier's brand, and the bare alias 'cop' resolves to the LOW-Tg grade so an unqualified 'cop' is always read as the worst case for temperature. MECHANICAL AND BONDING. `mechanical` (Young's modulus, Poisson ratio, strength, design stress, modulus vs temperature) and `bonding` (pull-off strength, interfacial fracture energy, bonding temperature and platen pressure, published burst tests) feed assay2chip/fea, the structural model. Every number carries its source and a status: VERIFIED (read in the source), UNVERIFIED (secondary citation or abstract) or ASSUMPTION. They are nested deliberately: a bond strength is a STRESS, and comparing it directly with a channel PRESSURE (assay2chip/cfd/analyse.py's leak check, which reads only top-level keys) would ignore how lid bending concentrates the load at the bond edge. The FEA makes that conversion.",
   "materials": {
     "pmma": {
       "name": "PMMA (acrylic)",
@@ -34,6 +34,93 @@
         "amp_mix": "TODO",
         "reagent_a": "TODO", "reagent_b": "TODO", "reagent_c": "TODO", "reagent_d": "TODO",
         "reagent_e": "TODO", "reagent_f": "TODO", "reagent_g": "TODO", "reagent_h": "TODO"
+      },
+      "mechanical": {
+        "youngs_modulus_mpa": {
+          "value": 3300,
+          "units": "MPa",
+          "source": "Röhm PLEXIGLAS GS/XT Technical Information 211-1 (04/25), https://plexiglas.de/files/plexiglas-content/pdf/technische-informationen/211-1-EN-PLEXIGLAS-GS-XT.pdf",
+          "status": "VERIFIED",
+          "note": "Cast PMMA, ISO 527-2, 23 C. Grade we buy not yet named; cast and extruded sheet differ by about 10%."
+        },
+        "poisson_ratio": {
+          "value": 0.37,
+          "units": "-",
+          "source": "Röhm PLEXIGLAS GS/XT Technical Information 211-1 (04/25), https://plexiglas.de/files/plexiglas-content/pdf/technische-informationen/211-1-EN-PLEXIGLAS-GS-XT.pdf",
+          "status": "VERIFIED"
+        },
+        "tensile_strength_mpa": {
+          "value": 80,
+          "units": "MPa",
+          "source": "Röhm PLEXIGLAS GS/XT Technical Information 211-1 (04/25), https://plexiglas.de/files/plexiglas-content/pdf/technische-informationen/211-1-EN-PLEXIGLAS-GS-XT.pdf",
+          "status": "VERIFIED",
+          "note": "23 C. 40 MPa at 70 C on the same sheet."
+        },
+        "design_stress_mpa": {
+          "value": 5,
+          "units": "MPa",
+          "source": "Röhm PLEXIGLAS GS/XT Technical Information 211-1 (04/25), https://plexiglas.de/files/plexiglas-content/pdf/technische-informationen/211-1-EN-PLEXIGLAS-GS-XT.pdf",
+          "status": "VERIFIED",
+          "note": "The datasheet gives a maximum safety stress of 5-10 MPa up to 40 C; the lower end is used."
+        },
+        "craze_stress_alcohol_mpa": {
+          "value": 8.96,
+          "units": "MPa",
+          "source": "Plexiglas MC constant-stress craze resistance in isopropanol, 1,300 psi (Modified ARTC, Mil-P-6997), manufacturer table reproduced in Dathathreya 2016 LSU thesis Appendix A, https://repository.lsu.edu/cgi/viewcontent.cgi?article=5538&context=gradschool_theses",
+          "status": "VERIFIED",
+          "note": "Non-cast grade, the lower of the two published values (cast Plexiglas G: 14.5 MPa). Rohm rates cast PMMA not resistant to ethanol or isopropanol in its 24 h bending test, so any chip rinsed with alcohol is checked against this, not the tensile strength."
+        },
+        "modulus_vs_temperature_mpa": {
+          "points": [[23, 3300], [40, 2700], [60, 2250], [80, 1000], [95, 533]],
+          "source": "23 C: Röhm PLEXIGLAS GS/XT Technical Information 211-1 (04/25), https://plexiglas.de/files/plexiglas-content/pdf/technische-informationen/211-1-EN-PLEXIGLAS-GS-XT.pdf. 40-80 C: TOPAS Product Brochure, Fig. 1 (shear modulus vs T, DIN 53445) and Fig. 3 (E vs T), https://topas.com/wp-content/uploads/2023/05/TOPAS_Product-Brochure.pdf (PMMA curve, grade unspecified, read from a graph). 95 C: Gong et al. 2016, Micromachines, doi:10.3390/mi7110211, the value its own bonding FEA assumed without a source.",
+          "status": "ASSUMPTION",
+          "note": "The published sources disagree: a DMA curve (Cheng et al. 2013, doi:10.4028/www.scientific.net/KEM.554-557.1763) falls more slowly. The LOWER values are used because they give MORE lid sag at bonding, the conservative direction. Measure E(T) on the sheet we buy before trusting a bonding verdict to better than a factor of two."
+        }
+      },
+      "bonding": {
+        "method": "thermal_fusion",
+        "pull_off_strength_kpa": {
+          "value": 153,
+          "units": "kPa",
+          "source": "Chen et al. 2004, J Chromatogr A, doi:10.1016/j.chroma.2004.03.037 (vacuum thermal bonding, 120 C, 60 min), read in Dathathreya 2016 thesis",
+          "status": "UNVERIFIED",
+          "note": "Secondary citation only. Vargas et al. 2019 (doi:10.1007/s10404-019-2291-1, also secondary) report 185 kPa untreated. The lower is used."
+        },
+        "fracture_energy_j_m2": {
+          "value": 19.0,
+          "units": "J/m2",
+          "source": "Uba et al. 2015, Lab Chip, doi:10.1039/c4lc01254b (PMC4315742), Table 1, razor-blade crack opening",
+          "status": "VERIFIED",
+          "note": "PMMA/PMMA thermal fusion at 106 C, razor-blade crack opening, 1.90 +/- 0.05 mJ/cm2. Pressure and time for this row are not stated."
+        },
+        "bonding_temp_c": {
+          "value": 95,
+          "units": "C",
+          "source": "Trinh et al. 2022 review, doi:10.3390/mi13091503 (\"90-95 C for 10 min under 1-2 MPa\"); Gong et al. 2016, doi:10.3390/mi7110211 (sealed at 95 C and >= 1 MPa, leaked at 0.5 MPa)",
+          "status": "VERIFIED"
+        },
+        "bonding_pressure_mpa": {
+          "value": 2.0,
+          "units": "MPa",
+          "source": "Trinh et al. 2022 review (1-2 MPa); Gong et al. 2016 (0.1-3 MPa tested)",
+          "status": "VERIFIED",
+          "note": "The upper end of the usual range: the platen load is what sags the lid."
+        },
+        "burst_tests": [
+          {
+            "burst_kpa": [551, 800, 912],
+            "channel_width_mm": [1.0, 0.5, 0.1],
+            "channel_depth_mm": 0.01,
+            "lid_mm": 0.25,
+            "substrate_mm": 3.0,
+            "bonded_wall_mm": null,
+            "conditions": "pressure-assisted boiling-point bonding, 102.6-104.8 C, 1.7-15.5 kPa, 15 min",
+            "source": "Dathathreya 2016 LSU MS thesis, https://repository.lsu.edu/cgi/viewcontent.cgi?article=5538&context=gradschool_theses",
+            "status": "VERIFIED",
+            "note": "Bonded wall width is not stated. Used by assay2chip/fea/validate.py as the burst-test check of both bond criteria."
+          }
+        ],
+        "note": "No paper found reports both a tensile bond strength and a burst pressure for one thermally fused PMMA geometry, so neither criterion in assay2chip/fea is calibrated on a matched pair. Burst-test a chip from our own press to replace these."
       }
     },
     "printed_resin": {
@@ -69,6 +156,33 @@
         "amp_mix": "TODO",
         "reagent_a": "TODO", "reagent_b": "TODO", "reagent_c": "TODO", "reagent_d": "TODO",
         "reagent_e": "TODO", "reagent_f": "TODO", "reagent_g": "TODO", "reagent_h": "TODO"
+      },
+      "mechanical": {
+        "youngs_modulus_mpa": {
+          "value": 2750,
+          "units": "MPa",
+          "source": "Formlabs Clear Resin V5 TDS Rev 01 (2024-03-20), post-cured 15 min at 60 C, https://formlabs-media.formlabs.com/datasheets/2401900-TDS-ENUS-0.pdf",
+          "status": "VERIFIED",
+          "note": "Ambient-cured: 2575 MPa. Our resin is not named; this is a representative clear SLA resin."
+        },
+        "poisson_ratio": {
+          "value": 0.35,
+          "units": "-",
+          "source": "ASSUMPTION: not on any resin datasheet found",
+          "status": "ASSUMPTION"
+        },
+        "tensile_strength_mpa": {
+          "value": 51,
+          "units": "MPa",
+          "source": "same datasheet, 5 min ambient post-cure (60 MPa fully post-cured)",
+          "status": "VERIFIED"
+        },
+        "design_stress_mpa": {
+          "value": 12.7,
+          "units": "MPa",
+          "source": "tensile_strength_mpa / 4",
+          "status": "ASSUMPTION"
+        }
       }
     },
     "coc": {
@@ -109,6 +223,84 @@
         "amp_mix": "compatible",
         "reagent_a": "TODO", "reagent_b": "TODO", "reagent_c": "TODO", "reagent_d": "TODO",
         "reagent_e": "TODO", "reagent_f": "TODO", "reagent_g": "TODO", "reagent_h": "TODO"
+      },
+      "mechanical": {
+        "youngs_modulus_mpa": {
+          "value": 2900,
+          "units": "MPa",
+          "source": "TOPAS 6013M-07 datasheet (Rev. 30.09.2024), https://topas.com/wp-content/uploads/2023/05/TDS-6013M-07_e.pdf; 5013: 3200 MPa, TOPAS 5013L-10 datasheet (Rev. 30.09.2024), https://topas.com/wp-content/uploads/2023/05/TDS-5013L-10_e.pdf",
+          "status": "VERIFIED",
+          "note": "The grade is not chosen (grade_note). The lower modulus of the two qualifying grades (6013) is used: it gives more deflection."
+        },
+        "poisson_ratio": {
+          "value": 0.37,
+          "units": "-",
+          "source": "Ojha et al. 2024, Applied Acoustics, doi:10.1016/j.apacoust.2024.109981 (Zeonor film, 30 MHz acoustic)",
+          "status": "ASSUMPTION",
+          "note": "No Poisson ratio is published for TOPAS 5013 or 6013. 0.37 is the value measured on a high-Tg cyclic olefin POLYMER (COP) film, the nearest measured relative."
+        },
+        "tensile_strength_mpa": {
+          "value": 46,
+          "units": "MPa",
+          "source": "TOPAS 5013L-10 datasheet (Rev. 30.09.2024), https://topas.com/wp-content/uploads/2023/05/TDS-5013L-10_e.pdf; 6013: 63 MPa, TOPAS 6013M-07 datasheet (Rev. 30.09.2024), https://topas.com/wp-content/uploads/2023/05/TDS-6013M-07_e.pdf",
+          "status": "VERIFIED",
+          "note": "Stress at break, 5 mm/min. The lower grade value is used. Brittle: 1.7% strain at break."
+        },
+        "design_stress_mpa": {
+          "value": 11.5,
+          "units": "MPa",
+          "source": "tensile_strength_mpa / 4",
+          "status": "ASSUMPTION",
+          "note": "No design stress is published. A factor of 4 on break stress for a brittle glassy polymer, matching the ratio PMMA datasheets give between strength and safety stress at the conservative end."
+        },
+        "modulus_vs_temperature_mpa": {
+          "points": [[23, 2890], [50, 2630], [80, 2420], [100, 2200], [120, 2140], [130, 2004], [140, 1019]],
+          "source": "23-120 C: TOPAS \"Properties at High Temperature\", 6013S-04 tensile modulus table, https://topas.com/tech-center/performance-data/high-temperature-modulus (VERIFIED). 130 and 140 C: the 120 C value scaled by the shear-modulus curve in TOPAS Product Brochure, Fig. 1 (shear modulus vs T, DIN 53445) and Fig. 3 (E vs T), https://topas.com/wp-content/uploads/2023/05/TOPAS_Product-Brochure.pdf (G 630 -> 590 -> 300 MPa), read from a log-scale graph.",
+          "status": "ASSUMPTION",
+          "note": "Grade 6013S-04. The 130 and 140 C points are derived, not measured. Above about Tg - 10 C the material creeps, and an elastic modulus understates how far a loaded lid moves over a bonding hold."
+        }
+      },
+      "bonding": {
+        "method": "thermal_fusion",
+        "pull_off_strength_kpa": {
+          "value": 706,
+          "units": "kPa",
+          "source": "Li et al. 2022, Micromachines, doi:10.3390/mi13060965 (TOPAS 5013L-10, IEC 62047-9 pull-off)",
+          "status": "VERIFIED",
+          "note": "TOPAS 5013L-10, conventional thermal bonding at 130 C, 2 MPa, 240 s, no solvent. Solvent-assisted bonding at 100 C reached 913 kPa."
+        },
+        "fracture_energy_j_m2": {
+          "value": 10.3,
+          "units": "J/m2",
+          "source": "Uba et al. 2015, Lab Chip, doi:10.1039/c4lc01254b (PMC4315742), Table 1, razor-blade crack opening",
+          "status": "ASSUMPTION",
+          "note": "PROXY: COC 5010 / COC 8007, both oxygen-plasma treated, bonded at 70 C (1.03 mJ/cm2). No crack-opening energy has been found for a COC 5013/6013 thermal fusion bond. The same study measured 0.14 mJ/cm2 for untreated-to-plasma COC, which delaminated on filling."
+        },
+        "bonding_temp_c": {
+          "value": 130,
+          "units": "C",
+          "source": "Li et al. 2022, Micromachines, doi:10.3390/mi13060965 (TOPAS 5013L-10, IEC 62047-9 pull-off); Rodrigues et al. 2023, doi:10.3390/mi14101837 (130 C, 2.3 MPa, 30 min: strong bond; 135 C: features collapsed)",
+          "status": "VERIFIED"
+        },
+        "bonding_pressure_mpa": {
+          "value": 2.3,
+          "units": "MPa",
+          "source": "Rodrigues et al. 2023, doi:10.3390/mi14101837",
+          "status": "VERIFIED",
+          "note": "The higher of the two verified recipes (Li 2022: 2 MPa)."
+        },
+        "burst_tests": [
+          {
+            "burst_kpa_at_least": 400,
+            "lid_mm": 1.5,
+            "channel_width_mm": null,
+            "bonded_wall_mm": null,
+            "conditions": "130 C, 2.3 MPa, 30 min; test stopped without failure",
+            "source": "Rodrigues et al. 2023, doi:10.3390/mi14101837",
+            "status": "VERIFIED"
+          }
+        ],
+        "note": "No matched pair of tensile strength and burst pressure exists for COC thermal fusion. Neither assay2chip/fea bond criterion is calibrated on one."
       }
     },
     "cop_1420r": {
@@ -145,6 +337,39 @@
         "amp_mix": "compatible",
         "reagent_a": "TODO", "reagent_b": "TODO", "reagent_c": "TODO", "reagent_d": "TODO",
         "reagent_e": "TODO", "reagent_f": "TODO", "reagent_g": "TODO", "reagent_h": "TODO"
+      },
+      "mechanical": {
+        "youngs_modulus_mpa": {
+          "value": 2480,
+          "units": "MPa",
+          "source": "Zeon Specialty Materials, Diagnostic grades overview (V2026.09.29), https://zeonsmi.com/uploads/downloads/Diagnostic-grades-overview-data-sheet_V2026_09_29.pdf",
+          "status": "VERIFIED",
+          "note": "ISO 527, converted from 360 kpsi, 9100 psi."
+        },
+        "poisson_ratio": {
+          "value": 0.37,
+          "units": "-",
+          "source": "Ojha et al. 2024, Applied Acoustics, doi:10.1016/j.apacoust.2024.109981 (Zeonor film, 30 MHz acoustic)",
+          "status": "VERIFIED",
+          "note": "Acoustic (30 MHz) value on a Zeonor film of the 1420-class Tg; grade not named in the paper."
+        },
+        "tensile_strength_mpa": {
+          "value": 62.7,
+          "units": "MPa",
+          "source": "Zeon Specialty Materials, Diagnostic grades overview (V2026.09.29), https://zeonsmi.com/uploads/downloads/Diagnostic-grades-overview-data-sheet_V2026_09_29.pdf",
+          "status": "VERIFIED"
+        },
+        "design_stress_mpa": {
+          "value": 15.7,
+          "units": "MPa",
+          "source": "tensile_strength_mpa / 4",
+          "status": "ASSUMPTION",
+          "note": "Same factor as COC."
+        }
+      },
+      "bonding": {
+        "method": "thermal_fusion",
+        "note": "NO bond data found for this grade: no pull-off strength, burst pressure, fracture energy or bonding recipe (fea_research, 17 Nov 2026). The FEA reports the bond as unchecked on a chip made of it."
       }
     },
     "cop_1060r": {
@@ -181,6 +406,39 @@
         "amp_mix": "compatible",
         "reagent_a": "TODO", "reagent_b": "TODO", "reagent_c": "TODO", "reagent_d": "TODO",
         "reagent_e": "TODO", "reagent_f": "TODO", "reagent_g": "TODO", "reagent_h": "TODO"
+      },
+      "mechanical": {
+        "youngs_modulus_mpa": {
+          "value": 2210,
+          "units": "MPa",
+          "source": "Zeon Specialty Materials, Diagnostic grades overview (V2026.09.29), https://zeonsmi.com/uploads/downloads/Diagnostic-grades-overview-data-sheet_V2026_09_29.pdf",
+          "status": "VERIFIED",
+          "note": "ISO 527, converted from 320 kpsi, 7500 psi."
+        },
+        "poisson_ratio": {
+          "value": 0.37,
+          "units": "-",
+          "source": "Ojha et al. 2024, Applied Acoustics, doi:10.1016/j.apacoust.2024.109981 (Zeonor film, 30 MHz acoustic)",
+          "status": "VERIFIED",
+          "note": "Acoustic (30 MHz) value on a Zeonor film of the 1420-class Tg; grade not named in the paper."
+        },
+        "tensile_strength_mpa": {
+          "value": 51.7,
+          "units": "MPa",
+          "source": "Zeon Specialty Materials, Diagnostic grades overview (V2026.09.29), https://zeonsmi.com/uploads/downloads/Diagnostic-grades-overview-data-sheet_V2026_09_29.pdf",
+          "status": "VERIFIED"
+        },
+        "design_stress_mpa": {
+          "value": 12.9,
+          "units": "MPa",
+          "source": "tensile_strength_mpa / 4",
+          "status": "ASSUMPTION",
+          "note": "Same factor as COC."
+        }
+      },
+      "bonding": {
+        "method": "thermal_fusion",
+        "note": "NO bond data found for this grade: no pull-off strength, burst pressure, fracture energy or bonding recipe (fea_research, 17 Nov 2026). The FEA reports the bond as unchecked on a chip made of it."
       }
     },
     "pdms": {
@@ -217,6 +475,27 @@
         "amp_mix": "limited",
         "reagent_a": "TODO", "reagent_b": "TODO", "reagent_c": "TODO", "reagent_d": "TODO",
         "reagent_e": "TODO", "reagent_f": "TODO", "reagent_g": "TODO", "reagent_h": "TODO"
+      },
+      "mechanical": {
+        "youngs_modulus_mpa": {
+          "value": 1.32,
+          "units": "MPa",
+          "source": "Johnston et al. 2014, J Micromech Microeng, doi:10.1088/0960-1317/24/3/035017 (Sylgard 184 10:1, cured at 25 C; 2.97 MPa cured at 200 C)",
+          "status": "VERIFIED",
+          "note": "The soft end of the range."
+        },
+        "poisson_ratio": {
+          "value": 0.49,
+          "units": "-",
+          "source": "Johnston et al. 2014 cite 0.45-0.5 and use 0.499; 0.49 keeps the compressible formulation well conditioned",
+          "status": "ASSUMPTION"
+        },
+        "tensile_strength_mpa": {
+          "value": 3.51,
+          "units": "MPa",
+          "source": "Johnston et al. 2014 (lowest UTS of the cure series)",
+          "status": "VERIFIED"
+        }
       }
     },
     "glass": {
@@ -253,6 +532,32 @@
         "amp_mix": "limited",
         "reagent_a": "TODO", "reagent_b": "TODO", "reagent_c": "TODO", "reagent_d": "TODO",
         "reagent_e": "TODO", "reagent_f": "TODO", "reagent_g": "TODO", "reagent_h": "TODO"
+      },
+      "mechanical": {
+        "youngs_modulus_mpa": {
+          "value": 64000,
+          "units": "MPa",
+          "source": "SCHOTT BOROFLOAT 33 mechanical properties, https://www.schott.com/en-gb/products/borofloat/-/media/project/onex/products/b/borofloat/downloads/borofloat33_mech_eng_web.pdf",
+          "status": "VERIFIED"
+        },
+        "poisson_ratio": {
+          "value": 0.2,
+          "units": "-",
+          "source": "same",
+          "status": "VERIFIED"
+        },
+        "tensile_strength_mpa": {
+          "value": 25,
+          "units": "MPa",
+          "source": "same (bending strength)",
+          "status": "VERIFIED"
+        },
+        "design_stress_mpa": {
+          "value": 6,
+          "units": "MPa",
+          "source": "tensile_strength_mpa / 4",
+          "status": "ASSUMPTION"
+        }
       }
     }
   }

@@ -1,0 +1,192 @@
+{
+  "when": "2026-11-18",
+  "quick": false,
+  "all_passed": true,
+  "seconds": 1086.0,
+  "checks": [
+    {
+      "name": "patch",
+      "passed": true,
+      "summary": "uniform 1 kPa compression: sigma_zz error 1.7e-15, other components 1.0e-15 (relative)",
+      "sigma_zz_error": 1.734723475976807e-15,
+      "other_components": 1.0299920638612292e-15,
+      "seconds": 0.0
+    },
+    {
+      "name": "fast_assembly",
+      "passed": true,
+      "summary": "brick assembly vs skfem assembly, two materials and a cavity: max displacement difference 1.3e-14 (relative)",
+      "relative_difference": 1.2591457728529806e-14,
+      "seconds": 0.5
+    },
+    {
+      "name": "equilibrium",
+      "passed": true,
+      "summary": "applied load vs support reaction: 6.2e-15",
+      "error": 6.2387846122388866e-15,
+      "seconds": 0.0
+    },
+    {
+      "name": "lid_vs_timoshenko",
+      "passed": true,
+      "summary": "clamped lid strip: Hex2 = 0.984 of Timoshenko at L/t 10; Hex1 at the chip's 8 cells through a lid = 0.981-0.986 of Hex2 at L/t 3.6-10 (slightly stiff: lid deflections are UNDER-predicted by up to 1.9%); Hex2/Timoshenko on the deep strips 0.973 at L/t 5.0, 0.964 at L/t 3.6 (beam theory's own error)",
+      "rows": [
+        {
+          "L_over_t": 10.0,
+          "hex1_over_timoshenko": 0.9651601046571926,
+          "hex2_over_timoshenko": 0.9842240302931614,
+          "hex1_over_hex2": 0.9806305017463449
+        },
+        {
+          "L_over_t": 5.0,
+          "hex1_over_timoshenko": 0.9594239805035357,
+          "hex2_over_timoshenko": 0.9728806702502834,
+          "hex1_over_hex2": 0.9861682011389066
+        },
+        {
+          "L_over_t": 3.6,
+          "hex1_over_timoshenko": 0.9506673357570278,
+          "hex2_over_timoshenko": 0.9640487042249897,
+          "hex1_over_hex2": 0.9861196136571551
+        }
+      ],
+      "seconds": 4.3
+    },
+    {
+      "name": "energy_vs_beam",
+      "passed": true,
+      "summary": "energy release rate of a long debond / clamped-beam theory: 1.240 at a/h=7, 1.031 at a/h=13, 0.951 at a/h=21 (within the 2h/a root-compliance bound at every length)",
+      "rows": [
+        {
+          "a_mm": 1.6583297892585,
+          "a_over_h": 6.633319157034,
+          "ratio": 1.2399879339134912
+        },
+        {
+          "a_mm": 3.23928332746,
+          "a_over_h": 12.95713330984,
+          "ratio": 1.0307472658954695
+        },
+        {
+          "a_mm": 5.2154752502112505,
+          "a_over_h": 20.861901000845002,
+          "ratio": 0.9508078889112015
+        }
+      ],
+      "seconds": 0.9
+    },
+    {
+      "name": "bond_mesh",
+      "passed": true,
+      "summary": "coupled bond criterion on a 0.25 mm lid strip, cells 12.5 vs 6.25 um at the edge: burst moves at most 2.2%",
+      "rows": [
+        {
+          "bond": "literature",
+          "width_mm": 1.0,
+          "burst_kpa": 2133.6910059809434,
+          "burst_fine_kpa": 2102.1337021007344,
+          "change": 0.01479000651535336
+        },
+        {
+          "bond": "literature",
+          "width_mm": 0.5,
+          "burst_kpa": 4082.161000401261,
+          "burst_fine_kpa": 4049.486920118058,
+          "change": 0.008004113576115945
+        },
+        {
+          "bond": "literature",
+          "width_mm": 0.1,
+          "burst_kpa": 8938.51552748002,
+          "burst_fine_kpa": 8844.265016014702,
+          "change": 0.010544313669933194
+        },
+        {
+          "bond": "weak",
+          "width_mm": 1.0,
+          "burst_kpa": 514.3892173062032,
+          "burst_fine_kpa": 502.92468453885965,
+          "change": 0.02228766152483139
+        },
+        {
+          "bond": "weak",
+          "width_mm": 0.5,
+          "burst_kpa": 991.5257755444941,
+          "burst_fine_kpa": 1010.8302280259609,
+          "change": 0.01946944089362256
+        },
+        {
+          "bond": "weak",
+          "width_mm": 0.1,
+          "burst_kpa": 2806.1392282784586,
+          "burst_fine_kpa": 2761.285920261268,
+          "change": 0.015983992371151043
+        }
+      ],
+      "seconds": 0.0
+    },
+    {
+      "name": "dathathreya_burst",
+      "passed": true,
+      "summary": "published PMMA thermal-fusion bursts (Dathathreya 2016: 250 um lid, 10 um deep channels 1.0/0.5/0.1 mm wide, 551/800/912 kPa). Literature bond (153 kPa, 19 J/m2) predicts 2134/4082/8939 kPa, 3.9-9.8x too high, so it is NOT conservative. Weak bond (1 J/m2) predicts 514/992/2806 kPa: within 24% on the two wide channels, 3.1x high on the 0.1 mm one (likely failing elsewhere, e.g. at the inlet; the thesis does not say). Best-fit fracture energy for the wide channels: 0.97 J/m2. Bonded wall width is not published; modelled as 1 mm.",
+      "rows": [
+        {
+          "width_mm": 1.0,
+          "measured_kpa": 551.0,
+          "literature_kpa": 2133.6910059809434,
+          "literature_over_measured": 3.872397470019861,
+          "weak_kpa": 514.3892173062032,
+          "weak_over_measured": 0.9335557482871203
+        },
+        {
+          "width_mm": 0.5,
+          "measured_kpa": 800.0,
+          "literature_kpa": 4082.161000401261,
+          "literature_over_measured": 5.1027012505015765,
+          "weak_kpa": 991.5257755444941,
+          "weak_over_measured": 1.2394072194306176
+        },
+        {
+          "width_mm": 0.1,
+          "measured_kpa": 912.0,
+          "literature_kpa": 8938.51552748002,
+          "literature_over_measured": 9.801003867850898,
+          "weak_kpa": 2806.1392282784586,
+          "weak_over_measured": 3.0769070485509413
+        }
+      ],
+      "best_fit_gc_j_m2": 0.9653488644416247,
+      "seconds": 0.0
+    },
+    {
+      "name": "chip_mesh",
+      "passed": true,
+      "summary": "module4_v1 sub_1, edge cells 50 vs 25 um: depth_change_nm_per_kpa 0.3%, burst_weak_kpa 0.3%, burst_lit_kpa 2.2%, sag_pad_um 0.3%",
+      "rows": [
+        {
+          "h_fine_mm": 0.05,
+          "depth_change_nm_per_kpa": 7.844912720132536,
+          "burst_weak_kpa": 378.9279101181565,
+          "burst_lit_kpa": 852.7182330316397,
+          "sag_pad_um": 20.74682015645338,
+          "seconds": 233.323620458
+        },
+        {
+          "h_fine_mm": 0.025,
+          "depth_change_nm_per_kpa": 7.86896702783206,
+          "burst_weak_kpa": 377.8738662251245,
+          "burst_lit_kpa": 834.1066138072445,
+          "sag_pad_um": 20.80784823242724,
+          "seconds": 749.977186458
+        }
+      ],
+      "change": {
+        "depth_change_nm_per_kpa": 0.0030662301236052143,
+        "burst_weak_kpa": 0.002781647550594265,
+        "burst_lit_kpa": 0.021826224071960987,
+        "sag_pad_um": 0.002941562876317487
+      },
+      "seconds": 983.4
+    }
+  ]
+}
